@@ -1,0 +1,21 @@
+FROM apache/superset:4.0.1-py310
+WORKDIR /app
+
+USER root
+
+RUN apt-get update -qq && apt-get install -yqq --no-install-recommends  wkhtmltopdf
+
+USER superset
+
+COPY --chown=superset:superset security superset/security_tusur
+COPY --chown=superset:superset jinja superset/jinja_tusur
+COPY --chown=superset:superset add_models superset/add_models_tusur
+
+COPY --chown=superset:superset requirements.txt requirements.txt
+
+COPY --chown=superset:superset custom_api superset/custom_api
+
+RUN pip install -r requirements.txt
+
+COPY --chown=superset:superset translations/ superset/translations/
+COPY --chown=superset:superset assets/tusur superset/static/assets/images/tusur

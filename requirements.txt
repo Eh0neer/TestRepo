@@ -1,0 +1,11 @@
+#security
+redis
+Authlib
+requests
+#db-engines
+psycopg2-binary
+clickhouse-connect
+#api
+boto3
+aiobotocore
+pdfkit

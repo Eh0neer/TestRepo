@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  superset:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: superset_app
+    restart: always
+    environment:
+      SUPERSET_ENV: production
+      SUPERSET_LOAD_EXAMPLES: "no"
+      # DB
+      SQLALCHEMY_DATABASE_URI: postgresql://superset:liefoo5I@172.16.2.133:5432/superset
+      # REDIS (celery)
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      # Flask secret keys (сгенеирорую тебе при необходимости)
+      SECRET_KEY: "change_me_later"
+      SUPERSET_SECRET_KEY: "change_me_later"
+    ports:
+      - "8088:8088"
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:14
+    container_name: superset_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: superset
+      POSTGRES_PASSWORD: superset
+      POSTGRES_DB: superset
+    volumes:
+      - ./postgres-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:6
+    container_name: superset_redis
+    restart: always
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - ./redis-data:/data
